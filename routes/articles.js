@@ -4,6 +4,7 @@ const express = require("express");
 const router = require("express").Router();
 const Articles = require("../models/articles");
 const Users = require("../models/users");
+const {Op} = require("sequelize");
 const Joi = require("joi");
 const multer = require("multer");
 const Auth = require("../middleware/auth");
@@ -26,7 +27,43 @@ const upload = multer({
 //get one Article
 
 
-//get all articles (public ones)
+//get all articles (public ones) with pagination
+router.get("/",async(req,res)=>{
+    const {page,qty,cat,title} = req.query;
+    const objectQuery = {state:"published"};
+    const currentPage = page ? page : 1;
+    const limit = qty ? qty : 6;
+    if(cat.length) // cat is an array
+    {
+        objectQuery.category = {
+            [Op.in]:cat
+        }
+    }
+    if(title)
+    {
+        objectQuery.title = {
+            [Op.like] : `%${title}%`
+        }
+    }
+    
+    try {
+        const articles = await Articles.findAll({
+            where:objectQuery,
+            attributes:{
+                exclude : ["state","content","updatedAt","userId"]
+            },
+            limit : limit,
+            offset : limit * (currentPage-1)
+        });
+        const articlesCount = await Articles.findAll({
+            where:{state : "published"}
+        });
+        const lastPage = Math.ceil(articlesCount/limit);
+        res.status(200).send({alrticles:articles,currentPage:currentPage,lastPage:lastPage})
+    } catch (error) {
+        res.status(501).send("something went wrong")
+    }
+})
 
 
 //get all user articles (with pagination)
