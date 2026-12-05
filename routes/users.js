@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const {UniqueConstraintError} = require("sequelize");
 const Auth = require("../middleware/auth");
+const {LoginRate, RegisterRate} = require("../middleware/rateLimit");
 
 // file upload config
 const storage = multer.diskStorage({
@@ -18,10 +19,10 @@ const storage = multer.diskStorage({
 const upload = multer({
     storage : storage
 });
-const defaultImage = "mypic.jpg";
+
 
 // get user with mobile and password
-router.post("/login",async (req , res)=>{
+router.post("/login",LoginRate,async (req , res)=>{
     const {mobile , password} = req.body;
     const user  = await Users.findOne({
         where : {mobile : mobile}
@@ -100,8 +101,7 @@ router.post("/me/logout",(req,res)=>{
 
 
 // create user
-router.post("/signIn" ,async (req , res)=>{
-
+router.post("/signIn", RegisterRate ,async (req , res)=>{
     const {name , mobile , password} = req.body;
     const role = "user";
     const schema = Joi.object({
