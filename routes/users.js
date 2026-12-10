@@ -128,16 +128,6 @@ router.post("/signIn", RegisterRate ,async (req , res)=>{
             image : null,   // if no image given set defaultImage 
             role : role
         });
-        // create jwt
-        const token  = jwt.sign({name : name , mobile : mobile},process.env.SECRET_KEY,{expiresIn:24*60*60*1000});
-        // set token in cookie and send to front
-        res.cookie("accessToken",token,{
-            httpOnly : true,
-            secure : false,
-            sameSite :"lax",
-            maxAge : 24*60*60*1000,
-            path:"/"
-        })
         res.status(201).send("your Account Created !");
     } catch (error) {
         let errorMessage = error.message;
