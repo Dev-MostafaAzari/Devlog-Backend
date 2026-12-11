@@ -14,7 +14,7 @@ const {LoginRate, RegisterRate} = require("../middleware/rateLimit");
 // file upload config
 const storage = multer.diskStorage({
     destination : (req,file,cb) => {cb(null , "public/usersPic")},
-    filename : (req,file,cb)=>{cb(null , new Date().toDateString() + file.originalname)}
+    filename : (req,file,cb)=>{cb(null , new Date().toDateString()+ `N${Math.ceil(Math.random()*1000)}` + file.originalname )}
 })
 const upload = multer({
     storage : storage
