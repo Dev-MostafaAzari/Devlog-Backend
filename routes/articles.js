@@ -17,7 +17,7 @@ const SanitizeContent = require("../utilities/sanitizeHtml");
 // upload image config
 const storage = multer.diskStorage({
     destination : (req,file,cb) => {cb(null , "public/usersArticlePic")},
-    filename : (req,file,cb)=>{cb(null , new Date().toDateString() + file.originalname)}
+    filename : (req,file,cb)=>{cb(null , new Date().toDateString()+ `N${Math.ceil(Math.random()*10000)}` + file.originalname)}
 })
 const upload = multer({
     storage : storage
