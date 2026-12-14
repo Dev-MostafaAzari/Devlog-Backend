@@ -87,7 +87,7 @@ router.get("/me/myArticles",Auth,async(req,res)=>{
         const articles = await Articles.findAll({
             where : {userId:userId},
             attributes : {
-                exclude : ["content","category","createdAt","updatedAt","userId"]
+                exclude : ["content","userId"]
             },
             limit : limit,
             offset : limit * (currentPage-1)
