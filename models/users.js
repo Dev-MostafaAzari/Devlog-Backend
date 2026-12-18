@@ -36,6 +36,10 @@ const Users = database.define("users",{
         type : DataTypes.STRING,
         allowNull : false,
     },
+    refreshToken : {
+        type : DataTypes.STRING,
+        allowNull : true,
+    },
     image : {
         type : DataTypes.STRING,
         allowNull : true,
