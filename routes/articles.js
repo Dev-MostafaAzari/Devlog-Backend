@@ -156,12 +156,13 @@ router.post("/me/article/create",Auth,upload.single("image"),async(req,res)=>{
     }
     const userId = user.id;
     const file = req.file;
-    const {state , title , content , category} = req.body;
+    const {state , title , content , category , description} = req.body;
     // cleaning content
     const cleanContent = SanitizeContent(content);
     const schema = Joi.object({
         state : Joi.string().required(),
         title : Joi.string().min(3).required(),
+        description : Joi.string().min(10).required(),
         content : Joi.string().min(20).required(),
         category : Joi.string().required(),
         image : file?.filename ? Joi.string() : Joi.any(),
@@ -169,6 +170,7 @@ router.post("/me/article/create",Auth,upload.single("image"),async(req,res)=>{
     const {error} = schema.validate({
         state : state,
         title : title,
+        description : description,
         content : cleanContent,
         category : category,
         image : file?.filename ? file.filename : null,
@@ -188,6 +190,7 @@ router.post("/me/article/create",Auth,upload.single("image"),async(req,res)=>{
         await Articles.create({
             state : state,
             title : title ,
+            description : description,
             content : cleanContent,
             category : category,
             image : file?.filename ? file.filename : null,

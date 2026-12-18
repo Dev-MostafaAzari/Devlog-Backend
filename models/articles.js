@@ -20,6 +20,10 @@ const Articles = database.define("articles",{
         unique : true,
         allowNull : false,
     },
+    description:{
+        type: DataTypes.STRING,
+        allowNull : false,
+    },
     content : {
         type : DataTypes.TEXT,
         allowNull : false,
