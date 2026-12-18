@@ -10,6 +10,7 @@ const path = require("path");
 const {UniqueConstraintError} = require("sequelize");
 const Auth = require("../middleware/auth");
 const {LoginRate, RegisterRate} = require("../middleware/rateLimit");
+const RefreshAuth = require("../middleware/refreshAuth");
 
 // file upload config
 const storage = multer.diskStorage({
@@ -40,6 +41,7 @@ router.post("/login",LoginRate,async (req , res)=>{
     }
     try {
         const token = jwt.sign({name: user.name , mobile : user.mobile},process.env.SECRET_KEY,{expiresIn:24*60*60*1000});
+        const refreshToken = jwt.sign({neme: user.name , mobile: user.mobile},process.env.REFRESH_SECRET_KEY,{expiresIn:30*24*60*60*1000});
         res.cookie("accessToken",token,{
             httpOnly : true,
             secure : false,
@@ -47,6 +49,15 @@ router.post("/login",LoginRate,async (req , res)=>{
             maxAge : 24*60*60*1000,
             path:"/"
         });
+        res.cookie("refreshToken",refreshToken,{
+            httpOnly : true,
+            secure : false,
+            sameSite :"lax",
+            maxAge : 30*24*60*60*1000,
+            path:"/"
+        });
+        user.refreshToken = await bcrypt.hash(refreshToken,10);
+        await user.save();
         res.status(200).send("login was successful");
     } catch (error) {
         let errorMessage = error.message;
@@ -76,9 +87,52 @@ router.get("/me",Auth,async(req,res)=>{
     res.status(200).send(user);
 });
 
+//refresh user Token
+router.get("/me/refresh",RefreshAuth,async(req,res)=>{
+    const user = await Users.findOne({
+        where : {mobile : req.user.mobile},
+        attributes : {
+            exclude : ["password"]
+        }
+    });
+    if(!user){
+        return res.status(401).send("Login required!");
+    }
+    try {
+        const token = jwt.sign({name: user.name , mobile : user.mobile},process.env.SECRET_KEY,{expiresIn:10*60*1000});
+        const refreshToken = jwt.sign({neme: user.name , mobile: user.mobile},process.env.REFRESH_SECRET_KEY,{expiresIn:10*24*60*60*1000});
+        res.cookie("accessToken",token,{
+            httpOnly : true,
+            secure : false,
+            sameSite :"lax",
+            maxAge : 10*60*1000,
+            path:"/"
+        });
+        res.cookie("refreshTocken",refreshToken,{
+            httpOnly : true,
+            secure : false,
+            sameSite :"lax",
+            maxAge : 10*24*60*60*1000,
+            path:"/"
+        });
+        user.refreshToken = await bcrypt.hash(refreshToken,10);
+        await user.save();
+        res.status(200).send("refresh was successful");
+    } catch (error) {
+        return res.status(401).send("Somthing went wrrong! login required");
+    }
+})
+
 // logout 
 
-router.post("/me/logout",(req,res)=>{
+router.post("/me/logout",RefreshAuth, async (req,res)=>{
+    const user = await Users.findOne({
+        where : {mobile : req.user.mobile}
+    });
+    if(!user)
+    {
+        res.status(401).status("somthing went wrrong");
+    }
     try {
         res.clearCookie("accessToken",{
             httpOnly : true,
@@ -86,6 +140,14 @@ router.post("/me/logout",(req,res)=>{
             sameSite : "lax",
             path:"/"
         });
+        res.clearCookie("refreshToken",{
+            httpOnly : true,
+            secure : false,
+            sameSite : "lax",
+            path:"/"
+        });
+        user.refreshToken = null
+        await user.save();
         res.status(200).send("Logout Successful");
     } catch (error) {
         let errorMessage = error.message;
