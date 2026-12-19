@@ -40,20 +40,20 @@ router.post("/login",LoginRate,async (req , res)=>{
         return;
     }
     try {
-        const token = jwt.sign({name: user.name , mobile : user.mobile},process.env.SECRET_KEY,{expiresIn:24*60*60*1000});
-        const refreshToken = jwt.sign({neme: user.name , mobile: user.mobile},process.env.REFRESH_SECRET_KEY,{expiresIn:30*24*60*60*1000});
+        const token = jwt.sign({name: user.name , mobile : user.mobile},process.env.SECRET_KEY,{expiresIn:10*60*1000});
+        const refreshToken = jwt.sign({neme: user.name , mobile: user.mobile},process.env.REFRESH_SECRET_KEY,{expiresIn:10*24*60*60*1000});
         res.cookie("accessToken",token,{
             httpOnly : true,
             secure : false,
             sameSite :"lax",
-            maxAge : 24*60*60*1000,
+            maxAge : 10*60*1000,
             path:"/"
         });
         res.cookie("refreshToken",refreshToken,{
             httpOnly : true,
             secure : false,
             sameSite :"lax",
-            maxAge : 30*24*60*60*1000,
+            maxAge : 10*24*60*60*1000,
             path:"/"
         });
         user.refreshToken = await bcrypt.hash(refreshToken,10);
@@ -108,7 +108,7 @@ router.get("/me/refresh",RefreshAuth,async(req,res)=>{
             maxAge : 10*60*1000,
             path:"/"
         });
-        res.cookie("refreshTocken",refreshToken,{
+        res.cookie("refreshToken",refreshToken,{
             httpOnly : true,
             secure : false,
             sameSite :"lax",
